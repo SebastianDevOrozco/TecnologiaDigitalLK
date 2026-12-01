@@ -1,4 +1,5 @@
-﻿using TecnologiaDigitalLK.API.Modelos;
+﻿using TecnologiaDigitalLK.API.DTOs.Sucursales;
+using TecnologiaDigitalLK.API.Modelos;
 
 namespace TecnologiaDigitalLK.API.DTOs.Productos
 {
@@ -12,5 +13,8 @@ namespace TecnologiaDigitalLK.API.DTOs.Productos
         public decimal CostoAdquisicion { get; set; }
         public decimal PrecioDetal { get; set; }
         public decimal PrecioMayor { get; set; }
+        public int StockTotal { get; set;  }
+
+        public List<StockSucursalReadDto> Stocks { get; set; } = new();
     }
 }

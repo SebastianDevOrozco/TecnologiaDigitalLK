@@ -26,7 +26,8 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
             // 1 validaciones 
             await ValidarNombreDeProducto(productoDto.Nombre);
             await ValidarCategoria(productoDto.CategoriaId);
-            ValidacionDeCostos(productoDto); // sin await porque es un metodo que no consulta a la DB 
+            ValidacionDeCostos(productoDto.CostoAdquisicion, productoDto.PrecioDetal, productoDto.PrecioMayor
+                ); // sin await porque es un metodo que no consulta a la DB 
             var sucursales = await ValidarSucursales();
 
             // 2. Subir imagen a Cloudinary (si se envió archivo)
@@ -86,6 +87,8 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
             var producto = await _appDbContext.Productos
                 .AsNoTracking()
                 .Include(p => p.Categoria)
+                .Include(p => p.StocksSucursal)
+                    .ThenInclude(s => s.Sucursal)
                 .FirstOrDefaultAsync(p => p.Id == id);
 
             if (producto == null)
@@ -94,7 +97,135 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
             return _mapper.Map<ProductoReadDto>(producto);
         }
 
+        public async Task<IEnumerable<ProductoReadDto>> ObtenerProductosAsync(ProductoFiltroDto filtro)
+        {
+            var query = _appDbContext.Productos
+                .AsNoTracking()
+                .Include(p => p.Categoria)
+                .AsQueryable();
 
+            if (filtro.SucursalId.HasValue)
+            {
+                query = query.Include(p => p.StocksSucursal.Where(s => s.SucursalId == filtro.SucursalId.Value))
+                             .ThenInclude(s => s.Sucursal);
+
+                if (filtro.SoloConStock == true)
+                {
+                    query = query.Where(p => p.StocksSucursal.Any(s =>
+                        s.SucursalId == filtro.SucursalId.Value && s.CantidadActual > 0));
+                }
+            }
+            else
+            {
+                query = query.Include(p => p.StocksSucursal)
+                             .ThenInclude(s => s.Sucursal);
+
+                if (filtro.SoloConStock == true)
+                {
+                    query = query.Where(p => p.StocksSucursal.Any(s => s.CantidadActual > 0));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(filtro.Busqueda))
+            {
+                var termino = filtro.Busqueda.Trim().ToLower();
+                query = query.Where(p =>
+                    p.Nombre.ToLower().Contains(termino) ||
+                    (p.Codigo != null && p.Codigo.ToLower().Contains(termino)));
+            }
+
+            if (filtro.CategoriaId.HasValue)
+                query = query.Where(p => p.CategoriaId == filtro.CategoriaId.Value);
+
+            if (filtro.Activo.HasValue)
+                query = query.Where(p => p.Activo == filtro.Activo.Value);
+
+            var productos = await query
+                .OrderBy(p => p.Nombre)
+                .ToListAsync();
+
+            return _mapper.Map<IEnumerable<ProductoReadDto>>(productos);
+        }
+
+        public async Task<ProductoReadDto> ActualizarProducto(int id, ProductoUpdateDto productoDto)
+        {
+            // 1 validaciones 
+            var producto = await ValidarExistenciaProducto(id);
+            await ValidarNombreDeProducto(productoDto.Nombre);
+            await ValidarCategoria(productoDto.CategoriaId);
+            ValidacionDeCostos(productoDto.CostoAdquisicion, productoDto.PrecioDetal, productoDto.PrecioMayor); // sin await porque es un metodo que no consulta a la DB 
+            var sucursales = await ValidarSucursales();
+
+            // 2. Subir nueva imagen a Cloudinary (si se envió archivo)
+            string? imagenAnteriorPublicId = producto.ImagenPublicId;
+            string? nuevaImagenUrl = null;
+            string? nuevaImagenPublicId = null;
+
+            if (productoDto.ImagenRuta != null)
+            {
+                (nuevaImagenUrl, nuevaImagenPublicId) = await _imagenService.SubirImagenAsync(productoDto.ImagenRuta, "productos");
+            }
+
+            // 3. Transacción en MySQL
+            await using var transaction = await _appDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                _mapper.Map(productoDto, producto);
+                producto.Nombre = productoDto.Nombre.Trim();
+
+                if (!string.IsNullOrEmpty(nuevaImagenPublicId))
+                {
+                    producto.ImagenRuta = nuevaImagenUrl;
+                    producto.ImagenPublicId = nuevaImagenPublicId;
+                }
+
+                await _appDbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                // 4. Eliminar imagen anterior de Cloudinary solo si la transacción en BD fue exitosa
+                if (!string.IsNullOrEmpty(nuevaImagenPublicId) && !string.IsNullOrEmpty(imagenAnteriorPublicId))
+                {
+                    await _imagenService.EliminarImagenAsync(imagenAnteriorPublicId);
+                }
+
+                // Recargar el nombre de la categoría por si cambió de CategoriaId
+                await _appDbContext.Entry(producto).Reference(p => p.Categoria).LoadAsync();
+
+                return _mapper.Map<ProductoReadDto>(producto);
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+
+                if (!string.IsNullOrEmpty(nuevaImagenPublicId))
+                {
+                    await _imagenService.EliminarImagenAsync(nuevaImagenPublicId);
+                }
+                throw;
+            }
+        }
+        public async Task EditarEstadoProducto(int id, bool nuevoEstado)
+        {
+            var producto = await ValidarExistenciaProducto(id);
+
+            producto.Activo = nuevoEstado;
+            await _appDbContext.SaveChangesAsync();
+        }
+
+        private async Task<Producto> ValidarExistenciaProducto(int productoId)
+        {
+            var producto = await _appDbContext.Productos
+                .Include(p => p.Categoria)
+                .Include(p => p.StocksSucursal)
+                    .ThenInclude(s => s.Sucursal)
+                .FirstOrDefaultAsync(p => p.Id == productoId);
+
+            if (producto == null)
+                throw new KeyNotFoundException($"La Categoria con el ID {productoId} No Existe");
+
+            return producto;
+        }
 
         private async Task ValidarNombreDeProducto(string nombre)
         {
@@ -112,12 +243,12 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
             if (!categoriaExiste)
                 throw new KeyNotFoundException($"No existe una categoría activa con ID {categoriaId}.");
         }
-        private void ValidacionDeCostos(ProductoCreateDto dto)
+        private void ValidacionDeCostos(decimal costoAdquisicion, decimal precioDetal, decimal precioMayor)
         {
-            if (dto.PrecioDetal < dto.CostoAdquisicion || dto.PrecioMayor < dto.CostoAdquisicion)
+            if (precioDetal < costoAdquisicion || precioMayor < costoAdquisicion)
                 throw new ArgumentException("Los precios de venta no pueden ser menores al costo de adquisición.");
 
-            if (dto.PrecioDetal < dto.PrecioMayor)
+            if (precioDetal < precioMayor)
                 throw new ArgumentException("El precio al detal no puede ser menor al precio al por mayor.");
         }
 

@@ -1,4 +1,6 @@
-﻿namespace TecnologiaDigitalLK.API.Modelos
+﻿using System.Security.Cryptography;
+
+namespace TecnologiaDigitalLK.API.Modelos
 {
     public class Producto
     {
@@ -6,7 +8,7 @@
         public int CategoriaId { get; set; }
         public Categoria? Categoria { get; set; }
 
-        public string Codigo { get; set; } = string.Empty;
+        public string Codigo { get; set; }  = RandomNumberGenerator.GetHexString(6).ToUpper();
         public string Nombre { get; set; } = string.Empty;
         public string? ImagenRuta { get; set; }
         public string? ImagenPublicId { get; set; }

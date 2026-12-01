@@ -31,5 +31,28 @@ namespace TecnologiaDigitalLK.API.Controllers.Productos
             var producto = await _productoService.ObtenerProductoPorIdAsync(id);
             return Ok(producto);
         }
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<ProductoReadDto>>> ObtenerProductos([FromQuery] ProductoFiltroDto filtro)
+        {
+            var productos = await _productoService.ObtenerProductosAsync(filtro);
+            return Ok(productos);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<ActionResult<ProductoReadDto>> ActualizarProducto(int id, [FromForm] ProductoUpdateDto dto)
+        {
+            var productoActualizado = await _productoService.ActualizarProducto(id, dto);
+            return Ok(productoActualizado);
+        }
+
+        [HttpPatch("{id}/cambiar-estado")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CambioEstado(int id, bool nuevoEstado)
+        {
+            await _productoService.EditarEstadoProducto(id, nuevoEstado);
+            return NoContent();
+        }
+
     }
 }

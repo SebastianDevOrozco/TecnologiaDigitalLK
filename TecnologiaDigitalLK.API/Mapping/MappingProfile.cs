@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using TecnologiaDigitalLK.API.DTOs.Categorias;
 using TecnologiaDigitalLK.API.DTOs.Productos;
+using TecnologiaDigitalLK.API.DTOs.Sucursales;
 using TecnologiaDigitalLK.API.DTOs.Usuarios;
 using TecnologiaDigitalLK.API.Modelos;
 
@@ -30,10 +31,25 @@ namespace TecnologiaDigitalLK.API.Mapping
             CreateMap<CategoriaUpdateDto, Categoria>();
 
             //PRODUCTO
+            //Mapeo de ProductoCreateDto --> Producto
             CreateMap<ProductoCreateDto, Producto>()
                 .ForMember(dest => dest.ImagenRuta, opt => opt.Ignore());
+            //Mapeo de Producto --> ProductoReadDto
+            CreateMap<Producto, ProductoReadDto>()
+            .ForMember(dest => dest.Stocks,
+                opt => opt.MapFrom(src => src.StocksSucursal))
+            .ForMember(dest => dest.StockTotal,
+                opt => opt.MapFrom(src => src.StocksSucursal != null
+                     ? src.StocksSucursal.Sum(s => s.CantidadActual)
+                     : 0));
+            //Mapeo de ProductoUpdateDto --> Producto
+            CreateMap<ProductoUpdateDto, Producto>()
+                .ForMember(dest => dest.ImagenRuta, opt => opt.Ignore());
 
-            CreateMap<Producto, ProductoReadDto>();
+
+            //SUCURSAL
+            //Mapeo de StockSucursal --> StockSucursalReadDto
+            CreateMap<StockSucursal, StockSucursalReadDto>();
 
         }
     }

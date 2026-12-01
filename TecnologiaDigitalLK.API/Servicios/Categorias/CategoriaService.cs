@@ -90,6 +90,7 @@ namespace TecnologiaDigitalLK.API.Servicios.Categorias
         private async Task<Categoria> ValidarExistenciaCategoria(int idCategoria)
         {
             var categoria = await _appDbContext.Categorias
+                .Include(c => c.Productos)
                 .FirstOrDefaultAsync(c => c.Id == idCategoria);
 
             if (categoria == null)
