@@ -16,5 +16,6 @@
         public ICollection<Venta> Ventas { get; set; } = new List<Venta>();
         public ICollection<Traslado> Traslados { get; set; } = new List<Traslado>();
         public ICollection<Gasto> Gastos { get; set; } = new List<Gasto>();
+        public ICollection<Compra> Compras { get; set; } = new List<Compra>();
     }
 }

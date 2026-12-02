@@ -18,6 +18,8 @@ namespace TecnologiaDigitalLK.API.Data
         public DbSet<Traslado> Traslados { get; set; }
         public DbSet<DetalleTraslado> DetallesTraslado { get; set; }
         public DbSet<Gasto> Gastos { get; set; }
+        public DbSet<Compra> Compras { get; set; }
+        public DbSet<DetalleCompra> DetalleCompras { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -37,6 +39,10 @@ namespace TecnologiaDigitalLK.API.Data
             modelBuilder.Entity<DetalleVenta>().Property(d => d.UtilidadNeta).HasPrecision(18, 2);
 
             modelBuilder.Entity<Gasto>().Property(g => g.Monto).HasPrecision(18, 2);
+
+            modelBuilder.Entity<Compra>().Property(c => c.TotalCompra).HasPrecision(18, 2);
+            modelBuilder.Entity<DetalleCompra>().Property(dc => dc.CostoUnitario).HasPrecision(18, 2);
+            modelBuilder.Entity<DetalleCompra>().Property(dc => dc.Subtotal).HasPrecision(18, 2);
 
             // INDICES UNICOS
             modelBuilder.Entity<Usuario>()
@@ -163,6 +169,34 @@ namespace TecnologiaDigitalLK.API.Data
                 .HasMany(t => t.DetallesTraslado)
                 .WithOne(dt => dt.Traslado)
                 .HasForeignKey(dt => dt.TrasladoId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Relación Compra --> DetalleCompra
+            modelBuilder.Entity<Compra>()
+                .HasMany(c => c.Detalles)
+                .WithOne(dc => dc.Compra)
+                .HasForeignKey(dc => dc.CompraId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Relación Sucursal --> Compra
+            modelBuilder.Entity<Sucursal>()
+                .HasMany(s => s.Compras)
+                .WithOne(c => c.Sucursal)
+                .HasForeignKey(c => c.SucursalId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Relación Usuario --> Compra
+            modelBuilder.Entity<Usuario>()
+                .HasMany(u => u.Compras)
+                .WithOne(c => c.Usuario)
+                .HasForeignKey(c => c.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Relación Producto --> DetalleCompra
+            modelBuilder.Entity<Producto>()
+                .HasMany(p => p.DetallesCompra)
+                .WithOne(dc => dc.Producto)
+                .HasForeignKey(dc => dc.ProductoId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

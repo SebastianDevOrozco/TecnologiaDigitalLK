@@ -20,5 +20,7 @@ namespace TecnologiaDigitalLK.API.Modelos
 
         [InverseProperty("SucursalDestino")]
         public ICollection<Traslado> TrasladosDestino { get; set; } = new List<Traslado>();
+
+        public ICollection<Compra> Compras { get; set; } = new List<Compra>();
     }
 }

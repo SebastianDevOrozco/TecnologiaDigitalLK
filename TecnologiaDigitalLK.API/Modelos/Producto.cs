@@ -21,5 +21,6 @@ namespace TecnologiaDigitalLK.API.Modelos
         public ICollection<StockSucursal> StocksSucursal { get; set; } = new List<StockSucursal>();
         public ICollection<DetalleVenta> DetallesVenta { get; set; } = new List<DetalleVenta>();
         public ICollection<DetalleTraslado> DetallesTraslado { get; set; } = new List<DetalleTraslado>();
+        public ICollection<DetalleCompra> DetallesCompra { get; set; } = new List<DetalleCompra>();
     }
 }

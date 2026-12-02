@@ -42,6 +42,82 @@ namespace TecnologiaDigitalLK.API.Migrations
                     b.ToTable("Categorias");
                 });
 
+            modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.Compra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("FechaCompra")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("NumeroFactura")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Proveedor")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("SucursalId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalCompra")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SucursalId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Compras");
+                });
+
+            modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.DetalleCompra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompraId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CostoUnitario")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompraId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("DetalleCompras");
+                });
+
             modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.DetalleTraslado", b =>
                 {
                     b.Property<int>("Id")
@@ -396,6 +472,44 @@ namespace TecnologiaDigitalLK.API.Migrations
                     b.ToTable("Ventas");
                 });
 
+            modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.Compra", b =>
+                {
+                    b.HasOne("TecnologiaDigitalLK.API.Modelos.Sucursal", "Sucursal")
+                        .WithMany("Compras")
+                        .HasForeignKey("SucursalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TecnologiaDigitalLK.API.Modelos.Usuario", "Usuario")
+                        .WithMany("Compras")
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Sucursal");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.DetalleCompra", b =>
+                {
+                    b.HasOne("TecnologiaDigitalLK.API.Modelos.Compra", "Compra")
+                        .WithMany("Detalles")
+                        .HasForeignKey("CompraId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TecnologiaDigitalLK.API.Modelos.Producto", "Producto")
+                        .WithMany("DetallesCompra")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Compra");
+
+                    b.Navigation("Producto");
+                });
+
             modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.DetalleTraslado", b =>
                 {
                     b.HasOne("TecnologiaDigitalLK.API.Modelos.Producto", "Producto")
@@ -552,6 +666,11 @@ namespace TecnologiaDigitalLK.API.Migrations
                     b.Navigation("Productos");
                 });
 
+            modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.Compra", b =>
+                {
+                    b.Navigation("Detalles");
+                });
+
             modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.MetodoDePago", b =>
                 {
                     b.Navigation("Ventas");
@@ -559,6 +678,8 @@ namespace TecnologiaDigitalLK.API.Migrations
 
             modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.Producto", b =>
                 {
+                    b.Navigation("DetallesCompra");
+
                     b.Navigation("DetallesTraslado");
 
                     b.Navigation("DetallesVenta");
@@ -568,6 +689,8 @@ namespace TecnologiaDigitalLK.API.Migrations
 
             modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.Sucursal", b =>
                 {
+                    b.Navigation("Compras");
+
                     b.Navigation("Gastos");
 
                     b.Navigation("StocksSucursal");
@@ -588,6 +711,8 @@ namespace TecnologiaDigitalLK.API.Migrations
 
             modelBuilder.Entity("TecnologiaDigitalLK.API.Modelos.Usuario", b =>
                 {
+                    b.Navigation("Compras");
+
                     b.Navigation("Gastos");
 
                     b.Navigation("Traslados");
