@@ -21,7 +21,7 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
             _imagenService = imagenService;
         }
 
-        public async Task<ProductoReadDto> CrearProductoAsync(ProductoCreateDto productoDto)
+        public async Task<ProductoReadDto> CrearProducto(ProductoCreateDto productoDto)
         {
             // 1 validaciones 
             await ValidarNombreDeProducto(productoDto.Nombre);
@@ -82,7 +82,7 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
             }
         }
 
-        public async Task<ProductoReadDto> ObtenerProductoPorIdAsync(int id)
+        public async Task<ProductoReadDto> ObtenerProductoPorId(int id)
         {
             var producto = await _appDbContext.Productos
                 .AsNoTracking()
@@ -97,7 +97,7 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
             return _mapper.Map<ProductoReadDto>(producto);
         }
 
-        public async Task<IEnumerable<ProductoReadDto>> ObtenerProductosAsync(ProductoFiltroDto filtro)
+        public async Task<IEnumerable<ProductoReadDto>> ObtenerProductos(ProductoFiltroDto filtro)
         {
             var query = _appDbContext.Productos
                 .AsNoTracking()

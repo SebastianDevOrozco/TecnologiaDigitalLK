@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using TecnologiaDigitalLK.API.DTOs.Categorias;
+using TecnologiaDigitalLK.API.DTOs.Compras;
 using TecnologiaDigitalLK.API.DTOs.Productos;
 using TecnologiaDigitalLK.API.DTOs.Sucursales;
 using TecnologiaDigitalLK.API.DTOs.Usuarios;
@@ -51,6 +52,17 @@ namespace TecnologiaDigitalLK.API.Mapping
             //Mapeo de StockSucursal --> StockSucursalReadDto
             CreateMap<StockSucursal, StockSucursalReadDto>();
 
+
+            //COMPRAS
+            //Mapeo CompraCreateDto --> Compra
+            CreateMap<CompraCreateDto, Compra>()
+                .ForMember(dest => dest.Detalles, opt => opt.Ignore()); // Los detalles se procesan y calculan en el servicio
+            //Mapeo DetalleCompraCreateDto --> DetalleCompra
+            CreateMap<DetalleCompraCreateDto, DetalleCompra>();
+            //Mapeo Compra --> CompraReadDto
+            CreateMap<Compra, CompraReadDto>();
+            //Mapeo DetalleCompra --> DetalleCompraReadDto
+            CreateMap<DetalleCompra, DetalleCompraReadDto>();
         }
     }
 }

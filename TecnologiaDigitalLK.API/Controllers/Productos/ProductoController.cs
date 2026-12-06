@@ -21,21 +21,21 @@ namespace TecnologiaDigitalLK.API.Controllers.Productos
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ProductoReadDto>> CrearProducto([FromForm] ProductoCreateDto dto)
         {
-            var productoCreado = await _productoService.CrearProductoAsync(dto);
+            var productoCreado = await _productoService.CrearProducto(dto);
             return CreatedAtAction(nameof(CrearProducto), new { id = productoCreado.Id }, productoCreado);
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductoReadDto>> ObtenerProductoPorId(int id)
         {
-            var producto = await _productoService.ObtenerProductoPorIdAsync(id);
+            var producto = await _productoService.ObtenerProductoPorId(id);
             return Ok(producto);
         }
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ProductoReadDto>>> ObtenerProductos([FromQuery] ProductoFiltroDto filtro)
         {
-            var productos = await _productoService.ObtenerProductosAsync(filtro);
+            var productos = await _productoService.ObtenerProductos(filtro);
             return Ok(productos);
         }
 

@@ -6,11 +6,13 @@ using System.Text;
 using TecnologiaDigitalLK.API.Configuracion;
 using TecnologiaDigitalLK.API.Data;
 using TecnologiaDigitalLK.API.Interfaces.Categorias;
+using TecnologiaDigitalLK.API.Interfaces.Compras;
 using TecnologiaDigitalLK.API.Interfaces.Imagenes;
 using TecnologiaDigitalLK.API.Interfaces.Productos;
 using TecnologiaDigitalLK.API.Interfaces.Usuarios;
 using TecnologiaDigitalLK.API.Mapping;
 using TecnologiaDigitalLK.API.Servicios.Categorias;
+using TecnologiaDigitalLK.API.Servicios.Compras;
 using TecnologiaDigitalLK.API.Servicios.Imagenes;
 using TecnologiaDigitalLK.API.Servicios.Productos;
 using TecnologiaDigitalLK.API.Servicios.Usuarios;
@@ -73,6 +75,7 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IImagenService, CloudinaryImagenService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
+builder.Services.AddScoped<ICompraService, CompraService>();
 
 // --------------------------------
 //  Registro de AutoMapper

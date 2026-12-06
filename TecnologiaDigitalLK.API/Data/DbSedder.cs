@@ -23,6 +23,13 @@ namespace TecnologiaDigitalLK.API.Data
                         Direccion = "san andrexitos local 2039",
                         Telefono = "3118478795",
                         Activo = true
+                    },
+                    new Sucursal
+                    {
+                         Nombre = " Bodega",
+                         Direccion = "san andrexitos local Bodega",
+                         Telefono = "3118478795",
+                         Activo = true
                     }
                 );
                 context.SaveChanges();
