@@ -3,6 +3,7 @@ using TecnologiaDigitalLK.API.DTOs.Categorias;
 using TecnologiaDigitalLK.API.DTOs.Compras;
 using TecnologiaDigitalLK.API.DTOs.Productos;
 using TecnologiaDigitalLK.API.DTOs.Sucursales;
+using TecnologiaDigitalLK.API.DTOs.Traslados;
 using TecnologiaDigitalLK.API.DTOs.Usuarios;
 using TecnologiaDigitalLK.API.Modelos;
 
@@ -63,6 +64,20 @@ namespace TecnologiaDigitalLK.API.Mapping
             CreateMap<Compra, CompraReadDto>();
             //Mapeo DetalleCompra --> DetalleCompraReadDto
             CreateMap<DetalleCompra, DetalleCompraReadDto>();
+
+            //TRASLADOS
+            //Mapeo TrasladoCreateDto -- Traslado
+            CreateMap<TrasladosCreateDto, Traslado>()
+                 .ForMember(dest => dest.DetallesTraslado, opt => opt.Ignore());
+            //Mapeo Traslado --> TrasladosReadDto
+            CreateMap<Traslado, TrasladosReadDto>()
+                .ForMember(dest => dest.SucursalOrigenNombre, opt => opt.MapFrom(src => src.SucursalOrigen != null ? src.SucursalOrigen.Nombre : string.Empty))
+                .ForMember(dest => dest.SucursalDestinoNombre, opt => opt.MapFrom(src => src.SucursalDestino != null ? src.SucursalDestino.Nombre : string.Empty));
+            //Mapeo DetalleTrasladoCreateDto --> DetalleTraslado
+            CreateMap<DetalleTrasladoCreateDto, DetalleTraslado>();
+            //Mapeo DetalleTraslado --> DetalleTrasladoReadDto
+            CreateMap<DetalleTraslado, DetalleTrasladoReadDto>();
+
         }
     }
 }
