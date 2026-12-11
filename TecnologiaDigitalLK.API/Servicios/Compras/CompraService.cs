@@ -156,6 +156,66 @@ namespace TecnologiaDigitalLK.API.Servicios.Compras
             return _mapper.Map<CompraReadDto>(compra);
         }
 
+        public async Task AnularCompra(int id)
+        {
+            
+            var compra = await ValidacionCompra(id);
+
+            //Iniciar transacción atómica
+
+            await using var transaction = await _appDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var productosIds = compra.Detalles.Select(d => d.ProductoId).ToList();
+
+                var stocksSucursal = await _appDbContext.StocksSucursal
+                    .Where(ss => ss.SucursalId == compra.SucursalId && productosIds.Contains(ss.ProductoId))
+                    .ToDictionaryAsync(ss => ss.ProductoId);
+
+                //Validar disponibilidad y descontar el stock ingresado por la compra
+                foreach (var detalle in compra.Detalles)
+                {
+                    if (!stocksSucursal.TryGetValue(detalle.ProductoId, out var stockActual) ||
+                        stockActual.CantidadActual < detalle.Cantidad)
+                    {
+                        var disponible = stockActual?.CantidadActual ?? 0;
+                        throw new InvalidOperationException(
+                            $"No se puede anular la compra porque el producto '{detalle.Producto.Nombre}' " +
+                            $"solo tiene {disponible} unidades en stock y se intentan revertir {detalle.Cantidad}.");
+                    }
+
+                    stockActual.CantidadActual -= detalle.Cantidad;
+                }
+
+                //Cambiar estado lógico de la compra
+                compra.Activo = false;
+
+                await _appDbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        private async Task<Compra> ValidacionCompra(int id)
+        {
+            var compra = await _appDbContext.Compras
+                .Include(c => c.Detalles)
+                    .ThenInclude(d => d.Producto)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (compra == null)
+                throw new KeyNotFoundException($"No se encontró la compra con ID {id}.");
+
+            if (!compra.Activo)
+                throw new InvalidOperationException($"La compra con ID {id} ya se encuentra anulada.");
+
+            return compra;
+        }
 
         private async Task ValidacionSucursal(int id)
         {

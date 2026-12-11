@@ -55,5 +55,13 @@ namespace TecnologiaDigitalLK.API.Controllers.Compras
                 return Ok(compra);
         }
 
+        [HttpPatch("{id}/anular")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> AnularCompra(int id)
+        {
+            await _compraService.AnularCompra(id);
+            return NoContent();
+        }
+
     }
 }
