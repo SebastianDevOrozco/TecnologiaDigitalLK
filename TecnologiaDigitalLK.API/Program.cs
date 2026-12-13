@@ -11,6 +11,7 @@ using TecnologiaDigitalLK.API.Interfaces.Imagenes;
 using TecnologiaDigitalLK.API.Interfaces.Productos;
 using TecnologiaDigitalLK.API.Interfaces.Traslados;
 using TecnologiaDigitalLK.API.Interfaces.Usuarios;
+using TecnologiaDigitalLK.API.Interfaces.Ventas;
 using TecnologiaDigitalLK.API.Mapping;
 using TecnologiaDigitalLK.API.Servicios.Categorias;
 using TecnologiaDigitalLK.API.Servicios.Compras;
@@ -18,6 +19,7 @@ using TecnologiaDigitalLK.API.Servicios.Imagenes;
 using TecnologiaDigitalLK.API.Servicios.Productos;
 using TecnologiaDigitalLK.API.Servicios.Traslados;
 using TecnologiaDigitalLK.API.Servicios.Usuarios;
+using TecnologiaDigitalLK.API.Servicios.Ventas;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -79,6 +81,7 @@ builder.Services.AddScoped<IImagenService, CloudinaryImagenService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<ICompraService, CompraService>();
 builder.Services.AddScoped<ITrasladoService, TrasladoService>();
+builder.Services.AddScoped<IVentaService, VentaService>();
 
 // --------------------------------
 //  Registro de AutoMapper
