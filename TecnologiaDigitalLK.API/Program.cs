@@ -7,12 +7,14 @@ using TecnologiaDigitalLK.API.Configuracion;
 using TecnologiaDigitalLK.API.Data;
 using TecnologiaDigitalLK.API.Interfaces.Categorias;
 using TecnologiaDigitalLK.API.Interfaces.Compras;
+using TecnologiaDigitalLK.API.Interfaces.Gastos;
 using TecnologiaDigitalLK.API.Interfaces.Imagenes;
 using TecnologiaDigitalLK.API.Interfaces.Productos;
 using TecnologiaDigitalLK.API.Interfaces.Traslados;
 using TecnologiaDigitalLK.API.Interfaces.Usuarios;
 using TecnologiaDigitalLK.API.Interfaces.Ventas;
 using TecnologiaDigitalLK.API.Mapping;
+using TecnologiaDigitalLK.API.Servicios;
 using TecnologiaDigitalLK.API.Servicios.Categorias;
 using TecnologiaDigitalLK.API.Servicios.Compras;
 using TecnologiaDigitalLK.API.Servicios.Imagenes;
@@ -82,6 +84,7 @@ builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<ICompraService, CompraService>();
 builder.Services.AddScoped<ITrasladoService, TrasladoService>();
 builder.Services.AddScoped<IVentaService, VentaService>();
+builder.Services.AddScoped<IGastoService, GastoService>();
 
 // --------------------------------
 //  Registro de AutoMapper

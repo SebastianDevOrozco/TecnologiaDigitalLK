@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using TecnologiaDigitalLK.API.DTOs.Categorias;
 using TecnologiaDigitalLK.API.DTOs.Compras;
+using TecnologiaDigitalLK.API.DTOs.Gastos;
 using TecnologiaDigitalLK.API.DTOs.Productos;
 using TecnologiaDigitalLK.API.DTOs.Sucursales;
 using TecnologiaDigitalLK.API.DTOs.Traslados;
@@ -81,16 +82,22 @@ namespace TecnologiaDigitalLK.API.Mapping
 
 
             //VENTAS
-
+            //Mapeo VentaCreateDto --> Venta
             CreateMap<VentaCreateDto, Venta>()
                 .ForMember(dest => dest.DetallesVenta, opt  => opt.Ignore());
-
+            //Mapeo Venta --> VentaReadDto
             CreateMap<Venta, VentaReadDto>()
                 .ForMember(dest => dest.MetodoDePagoNombre, opt => opt.MapFrom(src => src.MetodoPago.Nombre));
-
+            //Mapeo DetalleVentaCreateDto --> DetalleVenta
             CreateMap<DetalleVentaCreateDto, DetalleVenta>();
-
+            //Mapeo DetalleVenta --> DetalleVentaReadDto
             CreateMap<DetalleVenta, DetalleVentaReadDto>();
+
+            //GASTOS
+            //Mapeo GastoCreateDto --> Gasto
+            CreateMap<GastoCreateDto, Gasto>();
+            //Mapeo Gasto --> GastoReadDto
+            CreateMap<Gasto, GastoReadDto>();
         }
     }
 }
