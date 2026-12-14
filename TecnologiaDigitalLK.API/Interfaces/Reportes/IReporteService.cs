@@ -1,0 +1,9 @@
+﻿using TecnologiaDigitalLK.API.DTOs.CierreCaja;
+
+namespace TecnologiaDigitalLK.API.Interfaces.Reportes
+{
+    public interface IReporteService
+    {
+        Task<CierreDiarioReadDto> ObtenerCierreDiario(int sucursalId);
+    }
+}
