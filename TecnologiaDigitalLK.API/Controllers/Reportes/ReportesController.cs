@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using TecnologiaDigitalLK.API.DTOs.Alertas;
 using TecnologiaDigitalLK.API.DTOs.CierreCaja;
 using TecnologiaDigitalLK.API.Interfaces.Reportes;
 
@@ -35,6 +36,14 @@ namespace TecnologiaDigitalLK.API.Controllers.Reportes
 
             var cierre = await _reporteService.ObtenerCierreDiario(sucursalId);
             return Ok(cierre);
+        }
+
+        [HttpGet("alertas/{sucursalId}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<AlertasInventarioReadDto>> ObtenerAlertas(int sucursalId)
+        {
+            var alertas = await _reporteService.ObtenerAlertasInventario(sucursalId);
+            return Ok(alertas);
         }
     }
 }

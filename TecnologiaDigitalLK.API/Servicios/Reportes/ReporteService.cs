@@ -1,14 +1,16 @@
-﻿using TecnologiaDigitalLK.API.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using TecnologiaDigitalLK.API.Data;
+using TecnologiaDigitalLK.API.DTOs.Alertas;
 using TecnologiaDigitalLK.API.DTOs.CierreCaja;
-using TecnologiaDigitalLK.API.Modelos;
-using Microsoft.EntityFrameworkCore;
 using TecnologiaDigitalLK.API.Interfaces.Reportes;
+using TecnologiaDigitalLK.API.Modelos;
 
 namespace TecnologiaDigitalLK.API.Servicios.Reportes
 {
     public class ReporteService : IReporteService
     {
         private readonly AppDbContext _appDbContext;
+        private const int DiasBajaRotacion = 1;
 
         public ReporteService(AppDbContext appDbContext)
         {
@@ -73,6 +75,25 @@ namespace TecnologiaDigitalLK.API.Servicios.Reportes
             };
         }
 
+        public async Task<AlertasInventarioReadDto> ObtenerAlertasInventario(int sucursalId)
+        {
+            await ValidarSucursal(sucursalId);
+
+            var stockCritico = await ObtenerProductosStockCritico(sucursalId);
+            var bajaRotacion = await ObtenerProductosBajaRotacion(sucursalId);
+
+            return new AlertasInventarioReadDto
+            {
+                SucursalId = sucursalId,
+                DiasEvaluadosBajaRotacion = DiasBajaRotacion,
+                TotalStockCritico = stockCritico.Count,
+                TotalBajaRotacion = bajaRotacion.Count,
+                StockCritico = stockCritico,
+                BajaRotacion = bajaRotacion
+            };
+        }
+
+
         // --- MÉTODOS PRIVADOS ---
 
         private async Task<Sucursal> ValidarSucursal(int sucursalId)
@@ -94,6 +115,82 @@ namespace TecnologiaDigitalLK.API.Servicios.Reportes
             var finUtc = fechaColombia.AddDays(1).AddHours(5);
 
             return (fechaColombia, inicioUtc, finUtc);
+        }
+
+        private async Task<List<ProductoStockCriticoDto>> ObtenerProductosStockCritico(int sucursalId)
+        {
+            return await _appDbContext.StocksSucursal
+                .AsNoTracking()
+                .Where(inv => inv.SucursalId == sucursalId &&
+                              inv.Producto != null &&
+                              inv.Producto.Activo &&
+                              inv.CantidadActual <= inv.Producto.StockMinimo)
+                .OrderBy(inv => inv.CantidadActual)
+                .Select(inv => new ProductoStockCriticoDto
+                {
+                    ProductoId = inv.ProductoId,
+                    ProductoNombre = inv.Producto.Nombre,
+                    CategoriaNombre = inv.Producto.Categoria != null ? inv.Producto.Categoria.Nombre : "Sin categoría",
+                    CantidadActual = inv.CantidadActual,
+                    StockMinimo = inv.Producto.StockMinimo
+                })
+                .ToListAsync();
+        }
+
+        private async Task<List<ProductoBajaRotacionDto>> ObtenerProductosBajaRotacion(int sucursalId)
+        {
+            var fechaCorteUtc = DateTime.UtcNow.AddDays(-DiasBajaRotacion);
+            var hoyUtc = DateTime.UtcNow;
+
+            var ultimasVentasPorProducto = await _appDbContext.DetallesVenta
+                .AsNoTracking()
+                .Where(dv => dv.Venta != null &&
+                             dv.Venta.Activo &&
+                             dv.Venta.SucursalId == sucursalId)
+                .GroupBy(dv => dv.ProductoId)
+                .Select(g => new
+                {
+                    ProductoId = g.Key,
+                    UltimaVenta = g.Max(dv => dv.Venta!.FechaHora)
+                })
+                .ToDictionaryAsync(x => x.ProductoId, x => x.UltimaVenta);
+
+            var productosConStock = await _appDbContext.StocksSucursal
+                .AsNoTracking()
+                .Where(inv => inv.SucursalId == sucursalId &&
+                              inv.Producto != null &&
+                              inv.Producto.Activo &&
+                              inv.CantidadActual > 0)
+                .Select(inv => new
+                {
+                    inv.ProductoId,
+                    ProductoNombre = inv.Producto.Nombre,
+                    CategoriaNombre = inv.Producto.Categoria != null ? inv.Producto.Categoria.Nombre : "Sin categoría",
+                    inv.CantidadActual,
+                    PrecioCompra = inv.Producto.CostoAdquisicion
+                })
+                .ToListAsync();
+
+            return productosConStock
+                .Where(p => !ultimasVentasPorProducto.ContainsKey(p.ProductoId) ||
+                             ultimasVentasPorProducto[p.ProductoId] < fechaCorteUtc)
+                .Select(p =>
+                {
+                    bool tieneVentasPrevias = ultimasVentasPorProducto.TryGetValue(p.ProductoId, out var ultimaFecha);
+
+                    return new ProductoBajaRotacionDto
+                    {
+                        ProductoId = p.ProductoId,
+                        ProductoNombre = p.ProductoNombre,
+                        CategoriaNombre = p.CategoriaNombre,
+                        CantidadActual = p.CantidadActual,
+                        CapitalInmovilizado = p.CantidadActual * p.PrecioCompra,
+                        UltimaFechaVenta = tieneVentasPrevias ? ultimaFecha.AddHours(-5) : null,
+                        DiasSinVender = tieneVentasPrevias ? (int)(hoyUtc - ultimaFecha).TotalDays : null
+                    };
+                })
+                .OrderByDescending(p => p.DiasSinVender ?? int.MaxValue)
+                .ToList();
         }
     }
 }

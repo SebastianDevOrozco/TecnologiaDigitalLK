@@ -13,6 +13,7 @@ namespace TecnologiaDigitalLK.API.DTOs.Productos
         public decimal CostoAdquisicion { get; set; }
         public decimal PrecioDetal { get; set; }
         public decimal PrecioMayor { get; set; }
+        public int StockMinimo { get; set; }
         public int StockTotal { get; set;  }
 
         public List<StockSucursalReadDto> Stocks { get; set; } = new();

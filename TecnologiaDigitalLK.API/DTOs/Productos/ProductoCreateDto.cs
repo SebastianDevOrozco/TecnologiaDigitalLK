@@ -26,5 +26,9 @@ namespace TecnologiaDigitalLK.API.DTOs.Productos
         [Required(ErrorMessage = "El precio al por mayor es obligatorio.")]
         [Range(0.01, 999999999.99, ErrorMessage = "El precio al por mayor debe ser mayor a 0.")]
         public decimal PrecioMayor { get; set; }
+
+        [Required(ErrorMessage = "El stock minimo es obligatoria.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Debes ser mayor a 0.")]
+        public int StockMinimo { get; set; }
     }
 }
