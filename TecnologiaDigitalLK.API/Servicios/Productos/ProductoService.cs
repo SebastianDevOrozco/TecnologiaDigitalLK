@@ -151,7 +151,7 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
         {
             // 1 validaciones 
             var producto = await ValidarExistenciaProducto(id);
-            await ValidarNombreDeProducto(productoDto.Nombre);
+            await ValidarNombreDeProducto(productoDto.Nombre, id);
             await ValidarCategoria(productoDto.CategoriaId);
             ValidacionDeCostos(productoDto.CostoAdquisicion, productoDto.PrecioDetal, productoDto.PrecioMayor); // sin await porque es un metodo que no consulta a la DB 
             var sucursales = await ValidarSucursales();
@@ -227,10 +227,13 @@ namespace TecnologiaDigitalLK.API.Servicios.Productos
             return producto;
         }
 
-        private async Task ValidarNombreDeProducto(string nombre)
+        private async Task ValidarNombreDeProducto(string nombre, int? idExcluir = null)
         {
+            var nombreNormalizado = nombre.Trim().ToLower();
+
             var nombreExiste = await _appDbContext.Productos
-                 .AnyAsync(p => p.Nombre.ToLower() == nombre.Trim().ToLower());
+                .AnyAsync(p => (!idExcluir.HasValue || p.Id != idExcluir.Value) &&
+                               p.Nombre.ToLower() == nombreNormalizado);
 
             if (nombreExiste)
                 throw new ArgumentException($"Ya existe un producto con el nombre '{nombre}'.");

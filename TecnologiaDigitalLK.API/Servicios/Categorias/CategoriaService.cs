@@ -78,12 +78,15 @@ namespace TecnologiaDigitalLK.API.Servicios.Categorias
 
         //METODOS SECUNDARIOS
 
-        private async Task ValidarNombreCategoria(string nombre)
+        private async Task ValidarNombreCategoria(string nombre, int? idExcluir = null)
         {
-            var nombreExiste = await _appDbContext.Categorias
-                 .AnyAsync(c => c.Nombre.ToLower() == nombre.Trim().ToLower());
+            var nombreNormalizado = nombre.Trim().ToLower();
 
-             if (nombreExiste)
+            var nombreExiste = await _appDbContext.Categorias
+               .AnyAsync(c => (!idExcluir.HasValue || c.Id != idExcluir.Value) &&
+                              c.Nombre.ToLower() == nombreNormalizado);
+
+            if (nombreExiste)
                  throw new ArgumentException($"Ya existe una categoría con el nombre '{nombre}'.");
         }
 

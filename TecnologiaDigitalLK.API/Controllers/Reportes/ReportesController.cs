@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TecnologiaDigitalLK.API.DTOs.Alertas;
 using TecnologiaDigitalLK.API.DTOs.CierreCaja;
+using TecnologiaDigitalLK.API.DTOs.Reportes;
 using TecnologiaDigitalLK.API.Interfaces.Reportes;
+using TecnologiaDigitalLK.API.Servicios.Reportes;
 
 namespace TecnologiaDigitalLK.API.Controllers.Reportes
 {
@@ -44,6 +46,19 @@ namespace TecnologiaDigitalLK.API.Controllers.Reportes
         {
             var alertas = await _reporteService.ObtenerAlertasInventario(sucursalId);
             return Ok(alertas);
+        }
+
+        [HttpGet("balance-general")]
+        public async Task<ActionResult<BalanceGeneralDto>> GetBalanceGeneral([FromQuery] ReporteFinancieroFiltroDto filtro)
+        {
+            if (filtro.FechaInicio.HasValue && filtro.FechaFin.HasValue &&
+        filtro.FechaInicio.Value.Date > filtro.FechaFin.Value.Date)
+            {
+                return BadRequest("La FechaInicio no puede ser mayor a la FechaFin.");
+            }
+
+            var resultado = await _reporteService.ObtenerBalanceGeneral(filtro);
+            return Ok(resultado);
         }
     }
 }
